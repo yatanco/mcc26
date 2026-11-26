@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda MCC 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@500;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festive but practical — a pocket program you check between sessions
+   IDEA: the festival's printed day-cards (cyan, green, orange, yellow) turned into a tappable timetable
+   PICTURE: the schedule itself, large hanging times, the day's colour as a full-width band
+   COLOUR and TYPE: day colours lead, red accent for saved stars; Ubuntu bold titles, Lato body
+   LAYOUT: one column, sticky day tabs, bottom sheet for calendar actions */
+:root{color-scheme:light dark;--bg:light-dark(#f7fbfc,#0f1719);--card:light-dark(#fff,#172327);--ink:light-dark(#14211f,#eef6f7);--mute:light-dark(#5a6b6e,#9fb2b6);--line:light-dark(#dde8ea,#26363a);--red:#d8372b;--day:#12bfe0;--dayink:#06323b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.t{font-family:Ubuntu,system-ui,sans-serif}
+header{background:var(--day);color:var(--dayink);padding:22px max(5vw,16px) 18px;transition:background .3s}
+header h1{margin:0;font-size:clamp(30px,8vw,46px);line-height:1.05;text-wrap:balance}
+header p{margin:6px 0 0;font-size:15px;opacity:.85}
+header small{display:block;margin-top:8px;font-size:13px;opacity:.75}
+header a{color:inherit}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,12px);scrollbar-width:none}
+nav button{flex:none;min-height:44px;padding:6px 14px;border-radius:22px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Ubuntu,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+nav button[aria-selected=true]{background:var(--c);border-color:var(--c);color:#14211f}
+nav .n{font:700 12px Lato;background:var(--red);color:#fff;border-radius:10px;padding:1px 7px}
+nav button:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:12px max(4vw,12px) 120px}
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 4px 8px}
+.dayhead h2{margin:0;font-size:24px}
+.dayhead span{color:var(--mute);font-size:14px}
+.ev{display:grid;grid-template-columns:74px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:14px 12px 12px;margin:10px 0}
+.ev.brk{background:transparent;border-style:dashed;border-left-width:1px;padding:8px 12px;opacity:.8}
+.ev.now{box-shadow:0 0 0 3px var(--c)}
+.tm{font:700 22px/1 Ubuntu,sans-serif;white-space:nowrap}
+.tm i{display:block;font:400 13px Lato;color:var(--mute);margin-top:4px;font-style:normal}
+.brk .tm{font-size:16px}
+.k{font-size:13px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.badge{background:var(--red);color:#fff;border-radius:6px;padding:0 7px;font-weight:700}
+.badge.clash{background:#b8860b}
+.ev h3{margin:2px 0 4px;font-size:18px;line-height:1.25}
+.brk h3{font-size:15px;font-weight:500;margin:0}
+.v{font-size:14px;color:var(--mute)}
+.v a{color:inherit}
+details{margin-top:6px;font-size:15px}
+summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:32px;display:flex;align-items:center}
+details p{margin:6px 0}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 15px Lato,sans-serif;display:inline-flex;align-items:center;gap:7px;cursor:pointer;text-decoration:none}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.btn.big{background:var(--ink);color:var(--bg);border-color:var(--ink);width:100%;justify-content:center}
+.empty{text-align:center;color:var(--mute);padding:40px 16px}
+.empty svg{width:48px;height:48px;color:var(--red)}
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(0,0,0,.45);align-items:flex-end;justify-content:center}
+.sheet.open{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;animation:up .2s ease-out}
+.sheet h3{margin:0 0 4px;font-size:18px}
+.sheet p{margin:0;color:var(--mute);font-size:14px}
+.src{margin-top:4px;font-size:13px}
+footer{max-width:760px;margin:0 auto;padding:0 max(4vw,12px) 60px}footer h2{font-size:20px;margin:0 0 4px}footer p{color:var(--mute);margin:0 0 10px;font-size:14px}.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.pages .btn{justify-content:center}
+main{padding-bottom:40px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;z-index:30;display:none;max-width:90vw}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet>div{animation:none}header{transition:none}}
+@media(max-width:380px){.ev{grid-template-columns:60px minmax(0,1fr);gap:9px}.tm{font-size:19px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mercado Cultural del Caribe 2026</h1>
+  <p>26–29 nov · Cartagena de Indias · CFCE, MUHCA y La Boquilla</p>
+  <small>Agenda personal no oficial, transcrita de la <a href="https://www.mercadoculturaldelcaribe.com/programaci%C3%B3n-2025">programación publicada</a> (<a href="#orig">ver imágenes originales</a>). Horas de Colombia.</small>
+</header>
+<nav id="tabs" role="tablist"></nav>
+<main id="list"></main>
+<footer id="orig"></footer>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div>
+    <h3 id="shT"></h3>
+    <p id="shP"></p>
+    <a class="btn big" id="gcal" href="#" target="_blank" rel="noopener">Google Calendar</a>
+    <button class="btn" id="ics" type="button" style="justify-content:center">Apple / Outlook (.ics)</button>
+    <button class="btn" id="shX" type="button" style="justify-content:center">Cerrar</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const CFCE='Centro de Formación de la Cooperación Española (CFCE), Cartagena';
+const MUHCA='Museo Histórico de Cartagena (MUHCA), Cartagena';
+const BOQ='Enramada Escuela Taller Tambores de Cabildo, La Boquilla, Cartagena';
+const MAP={[CFCE]:'https://maps.app.goo.gl/F3jUTT7sFZDE9Mez5',[MUHCA]:'https://www.google.com/maps/search/?api=1&query=Museo+Hist%C3%B3rico+de+Cartagena',[BOQ]:'https://www.google.com/maps/search/?api=1&query=La+Boquilla+Cartagena'};
+const SHORT={[CFCE]:'CFCE',[MUHCA]:'MUHCA',[BOQ]:'La Boquilla'};
+const DAYS=[
+ {d:'2026-11-26',tab:'Jue 26',name:'Jueves 26 de noviembre',c:'#12bfe0',ink:'#06323b'},
+ {d:'2026-11-27',tab:'Vie 27',name:'Viernes 27 de noviembre',c:'#22c56f',ink:'#05301a'},
+ {d:'2026-11-28',tab:'Sáb 28',name:'Sábado 28 · Encuentro de Saberes',c:'#ff7f22',ink:'#3a1800'},
+ {d:'2026-11-29',tab:'Dom 29',name:'Domingo 29 · La Boquilla',c:'#ffc04a',ink:'#3a2600'}];
+const E=[
+ ['a1','2026-11-26','09:00','14:00','Taller','Los cines africanos: orígenes, actualidad y conexiones con la diáspora afrocaribeña','Último día del taller (23–26 nov).','Tallerista: Marion Berger, responsable de programación del Festival de Cine Africano de Tarifa-Tánger.','Sala Taller',CFCE],
+ ['a2','2026-11-26','13:00','17:00','Logística','Acreditaciones','','','Pasillo primer piso',CFCE],
+ ['a3','2026-11-26','14:00','17:00','Taller LEC','Con sello de aquí: marcas colectivas, denominaciones de origen y propiedad intelectual','Los territorios del Caribe cuentan con saberes, productos, oficios y expresiones culturales que construyen identidad y generan valor.','Tallerista: Sara García Santos.','Salón Arévalo',CFCE],
+ ['a4','2026-11-26','14:00','17:00','Taller','¿La comunicación es política?','Cartagena crea política pública de cine, audiovisual y medios interactivos.','Organiza: Comisión Fílmica de Cartagena de Indias, IPCC.','Salón Blas de Lezo',CFCE],
+ ['b1','2026-11-27','08:00','12:00','Logística','Acreditaciones','','','Pasillo primer piso',CFCE],
+ ['b2','2026-11-27','09:00','09:30','Apertura','Inauguración Mercado Cultural del Caribe 2026','','','Salón del Rey',CFCE],
+ ['b3','2026-11-27','09:30','10:30','Panel','Democracia y cultura','Reflexión sobre el papel de los procesos culturales en la construcción de sociedades más democráticas.','Participan: Irina Junieles (Jurisdicción Especial para la Paz), Yessica Blanco Torres (ERCPMM), Esthella Patricia Alba (REDPRODEPAZ), Josefina Klinger (Mano Cambiada). Modera: Albertina Cavadía (Corporación Cultural Cabildo).','Salón del Rey',CFCE],
+ ['b4','2026-11-27','10:30','10:50','Pausa','Pausa para el tinto','','','Pasillo segundo piso',CFCE],
+ ['b5','2026-11-27','10:50','11:35','Panel','Prácticas culturales asociadas al buen vivir: diálogos desde las Escuelas de Saberes','Voces del Caribe colombiano comparten saberes, memorias y formas de organización que sostienen la vida colectiva en sus territorios.','Participan: Víctor Castellar Valdés (Consejo Comunitario Eladio Ariza), Joaquín Prince (Fundación Escuela Tradicional y Cultural Saũyee\'pia Wayuu), Miguel Burgos (Resguardo Indígena Cabildo Zenú), Sandra Pérez (Herederos del Bullerengue), Maura Caro Puello (Chumbún Gale Compae), Dimaldo Sierra (Escuela de Pajarito de Robles). Modera: Rafael Ramos Caraballo.','Salón del Rey',CFCE],
+ ['b6','2026-11-27','11:35','11:45','Pausa','Pausa para el tinto','','','Pasillo segundo piso',CFCE],
+ ['b7','2026-11-27','11:45','12:30','Conversatorio','Liderazgos juveniles en la comunicación para la democracia','Líderes jóvenes de comunidades afrodescendientes e indígenas del Caribe reflexionan sobre la comunicación comunitaria y los lenguajes propios en la construcción de democracia y el Buen Vivir.','Participan: Lorens Díaz (Herederos del Bullerengue), Gabriel Narváez (Asociación Hijos del Río), Sugeydis Guevara (Cabildo Menor Indígena Chupundún), Dilexi Dayana Pushaina Epinayu (Fundación Semillero Wayuu), Ediana Montiel (Corporación Wayuuando), Pedro Caraballo (Comunicación Rural Montes de María). Modera: Ariel Sudea.','Salón del Rey',CFCE],
+ ['b8','2026-11-27','12:30','14:00','Pausa','Almuerzo libre','','','',''],
+ ['b9','2026-11-27','14:00','15:00','Panel','¿Por qué invertir en cultura?','Filantropía, inversión social, sector empresarial y promoción territorial: la cultura como campo estratégico de inversión.','Participan: Juliana Barrero (CoCrea), Lina María Botero Villa (Promotora Cultural), Mabel Vergel (IPCC), Alexandra Carolina Verhelst Garrido (Fundación Puerto de Cartagena), Indira Romero (Comfenalco Cartagena), Álvaro Restrepo (Colegio del Cuerpo). Modera: Francy Morales Acosta.','Salón del Rey',CFCE],
+ ['b10','2026-11-27','15:00','17:00','Negocios','Zona de encuentros, conexiones y negocios','Programadores, compradores e instituciones se encuentran con artistas y emprendimientos culturales.','','Salón Blas de Lezo',CFCE],
+ ['b11','2026-11-27','18:30','19:30','Conversatorio','Homenaje a Totó: conversatorio musical','','Participan: Marco Vinicio Oyaga (Los Tambores de Totó), Rafael Ramos Caraballo, Víctor Medrano “El Docto”, Darío Castro Gutiérrez, Cecilia Silva Caraballo y Grace Padilla. Modera: Gina Ruz.','Patio',CFCE],
+ ['b12','2026-11-27','19:35','21:00','Música','Showcases','Artistas seleccionados en vivo.','Artistas listados para viernes y sábado: Herederos del Bullerengue, Los Gaiteros de Ovejas, Escuela de Pajaritos de Robles, Palmeras de Urabá, Esparragoza y El Legado de la Cumbia, Taller Toca Plena.','Patio',CFCE],
+ ['c1','2026-11-28','08:00','09:00','Encuentro','Armonización del espacio','','','Huerta',MUHCA],
+ ['c2','2026-11-28','09:00','10:30','Encuentro','Círculo de la palabra: mujeres que cuentan y cuidan el territorio','Apertura del Encuentro de Saberes. Mujeres indígenas, afrodescendientes y campesinas comparten memorias, saberes y formas de cuidar la vida.','Participan: Mari Rúa (Indígena Mokana), Érika Morales (San Antonio de Palmito), Karla Yaireth Epinayú Fajardo (Pueblo Wayuu), Nilvia Mercedes Payares Torres (San Cristóbal), Alma Esther Castro (San Estanislao de Kostka, ANMUCIC). Modera: Irene Criollo (Semilla Criolla).','',MUHCA],
+ ['c3','2026-11-28','09:00','17:00','Feria','Feria de saberes','Iniciativas, productos y experiencias de economía comunitaria de distintos territorios del Caribe. Todo el día.','Expositores incluyen ASOPROCOAS – Latin Cacao, Ébanos Afrikalifa Shop y Cooperativa Multiactiva de Arenal.','',MUHCA],
+ ['c4','2026-11-28','10:30','11:15','Encuentro','Cuerpos de agua: saberes, derechos y cuidados del territorio','Comunidades y cuerpos de agua, conocimientos ancestrales, defensa del territorio y economías propias.','Participan: Rosemberg Barón, Josefina Klinger (Mano Cambiada), Lilia Beatriz Miranda Villero (AMUDIC), José de los Santos Mendoza (ANUC), Ernestina Miranda Obeso (Colectivo Madremonte, San Basilio de Palenque). Modera: Valentina Erazo (Adagio Consultores).','',MUHCA],
+ ['c5','2026-11-28','10:30','16:30','Experiencia','Tejido en vivo','Acercarse a los tejidos tradicionales y sus técnicas junto a las tejedoras.','Leidis Ariza (Tejedoras de Esperanza, San Jacinto), Ana Daniela Paz (tejido Wayuu), Dominga Estrada (tejedora Zenú), Magdalena Caraballo (Cabildo), Belarmina San Juan (diseñadora).','',MUHCA],
+ ['c6','2026-11-28','11:20','12:00','Encuentro','Cocinas tradicionales: sabores y saberes del Caribe','Cocinas campesinas y tradicionales, bebidas propias y los conocimientos de la preparación de alimentos.','Con Los Criollox, Coomuarenal, Latín Cacao, Vinos La Momposina, ASOCOMAN y más. Modera: Chechi, cocinera tradicional.','',MUHCA],
+ ['c7','2026-11-28','12:00','14:30','Cocina','Conversa entre fogones','Ruta por los fogones: ollas como punto de encuentro de pueblos indígenas, afro y campesinos.','Fogones: Wayuu, San Cayetano (Montes de María), Pueblo Mokaná, La Boquilla, María la Baja y Palenque, San Antonio de Palmito.','',MUHCA],
+ ['c8','2026-11-28','15:00','15:50','Música','Rueda de tambores','Experiencia participativa de exploración rítmica con los tambores del Caribe.','Yoel Londoño, Deivis Ortega, Camila Pastrana y Wadis Ortega (Corporación Batambora).','',MUHCA],
+ ['c9','2026-11-28','16:00','17:00','Música','Procesos de formación musical','Muestra de procesos que mantienen vivas las músicas del Caribe colombiano.','Gaita Juvenil Puerto Azul (Fundación Puerto de Cartagena) y Voces y Tambores de Cartagena.','',MUHCA],
+ ['c10','2026-11-28','18:30','21:00','Música','Showcases de cierre','','Artistas listados para viernes y sábado: Herederos del Bullerengue, Los Gaiteros de Ovejas, Escuela de Pajaritos de Robles, Palmeras de Urabá, Esparragoza y El Legado de la Cumbia, Taller Toca Plena.','Patio',CFCE],
+ ['d1','2026-11-29','10:00','10:50','Música','Celebra la Música en La Boquilla: DJ picotero','Coleccionistas musicales recorren con un picó los ritmos del Caribe y las músicas africanas.','','',BOQ],
+ ['d2','2026-11-29','11:00','11:40','Música','Escuela Taller Tambores de Cabildo','Niños, niñas y jóvenes muestran su proceso de formación (cierre Beca Centros Laboratorio). Cierre de Los Circuitos Sonoros con Músicas para la Vida.','','',BOQ]
+].map(r=>({id:r[0],d:r[1],s:r[2],e:r[3],k:r[4],t:r[5],desc:r[6],ppl:r[7],room:r[8],v:r[9],brk:r[4]==='Pausa'}));
+const IMG=["4961f81a72104933a3f254ac8f34aebe", "654e432a90d04e9c982f4b25ec630310", "99b89c4e2ee64e91a298ad7deb73d5bc", "ce0e4c7912ba40d2aae01d3d1eac82bd", "45bb425cb8e949c797996377b69e967a", "356c2df8871d497ea592e4b2df22b5c4", "73c9bc4e1f044e5d82a33bbec6c54de9", "8d6bca9bb0a34f6db09f97774fb9dae6", "6d92e5b04808490eb81d2f5d65813e30", "18eee26b766e452baf818b232082d2eb", "be38a462457c4370b060e5ab5e59aabd", "14e3e26869204b76995366170f3b2181"].map(h=>'https://static.wixstatic.com/media/3f68c1_'+h+'~mv2.jpg');
+const PG={"a1": 2, "a2": 3, "a3": 3, "a4": 3, "b1": 4, "b2": 4, "b3": 4, "b4": 4, "b5": 5, "b6": 5, "b7": 5, "b8": 6, "b9": 6, "b10": 7, "b11": 7, "b12": 7, "c1": 8, "c2": 8, "c4": 9, "c6": 9, "c7": 10, "c8": 10, "c9": 10, "c3": 11, "c5": 11, "c10": 11, "d1": 12, "d2": 12};
+const byId=Object.fromEntries(E.map(x=>[x.id,x]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+const STARO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg>';
+let saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem('mcc26-saved')||'[]'))}catch(e){}
+const persist=()=>{try{localStorage.setItem('mcc26-saved',JSON.stringify([...saved]))}catch(e){}};
+const utc=(d,t)=>{const [y,m,dd]=d.split('-').map(Number),[h,mi]=t.split(':').map(Number);return new Date(Date.UTC(y,m-1,dd,h+5,mi))};
+const stamp=dt=>dt.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+const fmt=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+(m?':'+String(m).padStart(2,'0'):'')+' '+ap};
+const place=x=>x.v?(x.room?x.room+', ':'')+x.v:'';
+const details=x=>[x.desc,x.ppl,'Mercado Cultural del Caribe 2026 · mercadoculturaldelcaribe.com'].filter(Boolean).join('\n\n');
+const overlaps=(a,b)=>a.d===b.d&&a.s<b.e&&b.s<a.e;
+const clashes=x=>saved.has(x.id)&&E.some(y=>y!==x&&saved.has(y.id)&&!y.brk&&!x.brk&&overlaps(x,y));
+let view=(()=>{const n=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);const i=DAYS.findIndex(d=>d.d===n);return i<0?0:i})();
+const tabs=document.getElementById('tabs'),list=document.getElementById('list');
+function renderTabs(){
+  tabs.innerHTML=DAYS.map((d,i)=>`<button role="tab" style="--c:${d.c}" aria-selected="${view===i}" data-v="${i}">${d.tab}</button>`).join('')+
+   `<button role="tab" style="--c:#ff9b93" aria-selected="${view==='mine'}" data-v="mine">${STAR.replace('<svg','<svg width="16" height="16"')} Mi programa${saved.size?` <span class="n">${saved.size}</span>`:''}</button>`;
+}
+function card(x){
+  const now=Date.now(),on=saved.has(x.id),live=now>=utc(x.d,x.s)&&now<utc(x.d,x.e),past=now>=utc(x.d,x.e);
+  const c=DAYS.find(d=>d.d===x.d).c;
+  if(x.brk) return `<article class="ev brk" style="--c:${c}"><div class="tm">${fmt(x.s)}</div><div><h3>${esc(x.t)} · hasta ${fmt(x.e)}</h3></div></article>`;
+  return `<article class="ev${live?' now':''}" style="--c:${c};${past?'opacity:.6':''}">
+   <div class="tm">${fmt(x.s)}<i>a ${fmt(x.e)}</i></div>
+   <div><div class="k"><span>${esc(x.k)}</span>${live?'<span class="badge">Ahora</span>':''}${clashes(x)?'<span class="badge clash">Se cruza</span>':''}</div>
+   <h3>${esc(x.t)}</h3>
+   ${x.v?`<div class="v">${x.room?esc(x.room)+' · ':''}<a href="${MAP[x.v]}" target="_blank" rel="noopener">${esc(SHORT[x.v])}</a></div>`:''}
+   ${x.desc||x.ppl?`<details><summary>Detalles</summary>${x.desc?`<p>${esc(x.desc)}</p>`:''}${x.ppl?`<p>${esc(x.ppl)}</p>`:''}</details>`:''}
+   ${PG[x.id]?`<div class="v src"><a href="${IMG[PG[x.id]-1]}" target="_blank" rel="noopener">Ver en el programa original · pág. ${PG[x.id]}</a></div>`:''}
+   <div class="acts"><button class="btn${on?' on':''}" data-save="${x.id}" aria-pressed="${on}">${on?STAR+' Guardado':STARO+' Guardar'}</button>
+   <button class="btn" data-cal="${x.id}">${CAL} Calendario</button></div></div></article>`;
+}
+function render(){
+  renderTabs();
+  const d=DAYS[view]||DAYS[0];
+  const hdr=document.querySelector('header');hdr.style.setProperty('--day',view==='mine'?'#ff9b93':d.c);hdr.style.setProperty('--dayink',view==='mine'?'#3a0d09':d.ink);
+  if(view==='mine'){
+    const mine=E.filter(x=>saved.has(x.id));
+    if(!mine.length){list.innerHTML=`<div class="empty">${STARO}<p>Aún no has guardado nada.<br>Toca <b>Guardar</b> en cualquier evento para armar tu programa.</p></div>`;return}
+    list.innerHTML=`<div class="acts" style="margin:14px 0"><button class="btn big" id="all">${CAL} Añadir mis ${mine.length} eventos al calendario (.ics)</button></div>`+
+     DAYS.map(dd=>{const xs=mine.filter(x=>x.d===dd.d);return xs.length?`<div class="dayhead"><h2>${dd.name.split(' · ')[0]}</h2><span>${xs.length} evento${xs.length>1?'s':''}</span></div>`+xs.map(card).join(''):''}).join('');
+  } else {
+    const xs=E.filter(x=>x.d===d.d);
+    list.innerHTML=`<div class="dayhead"><h2>${d.name}</h2><span>${xs.filter(x=>!x.brk).length} actividades</span></div>`+xs.map(card).join('');
+  }
+}
+const toastEl=document.getElementById('toast');let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.style.display='block';clearTimeout(tt);tt=setTimeout(()=>toastEl.style.display='none',2600)};
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+const fold=l=>{const o=[];while(l.length>73){o.push(l.slice(0,73));l=' '+l.slice(73)}o.push(l);return o.join('\r\n')};
+function ics(xs){
+  const now=stamp(new Date());
+  const ev=xs.map(x=>['BEGIN:VEVENT','UID:mcc2026-'+x.id+'@agenda','DTSTAMP:'+now,'DTSTART:'+stamp(utc(x.d,x.s)),'DTEND:'+stamp(utc(x.d,x.e)),'SUMMARY:'+icsEsc(x.t+' · MCC'),'LOCATION:'+icsEsc(place(x)),'DESCRIPTION:'+icsEsc(details(x)),'END:VEVENT'].map(fold).join('\r\n'));
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Agenda MCC 2026//ES','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n')+'\r\n';
+}
+let dl=null;
+(async()=>{try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){dl=null}})();
+async function save(name,xs){
+  const data=ics(xs);
+  if(dl){try{await dl.save({filename:name,data});toast('Archivo listo: ábrelo para añadirlo a tu calendario');return}catch(e){toast('Descarga cancelada');return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Descargando '+name)}
+  catch(e){toast('No se pudo descargar aquí; usa Google Calendar')}
+}
+const sheet=document.getElementById('sheet');let cur=null;
+function openSheet(x){
+  cur=x;document.getElementById('shT').textContent=x.t;
+  document.getElementById('shP').textContent=`${DAYS.find(d=>d.d===x.d).tab} nov · ${fmt(x.s)}–${fmt(x.e)}${x.v?' · '+(x.room?x.room+', ':'')+SHORT[x.v]:''}`;
+  const q=new URLSearchParams({action:'TEMPLATE',text:x.t+' · MCC',dates:stamp(utc(x.d,x.s))+'/'+stamp(utc(x.d,x.e)),details:details(x),location:place(x),ctz:'America/Bogota'});
+  document.getElementById('gcal').href='https://calendar.google.com/calendar/render?'+q.toString();
+  sheet.classList.add('open');document.getElementById('gcal').focus();
+}
+const close=()=>sheet.classList.remove('open');
+document.getElementById('shX').addEventListener('click',close);
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.getElementById('ics').addEventListener('click',()=>{if(cur)save('mcc-'+cur.id+'.ics',[cur])});
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v==='mine'?'mine':+b.dataset.v;render();window.scrollTo({top:0});b.scrollIntoView({inline:'nearest',block:'nearest'})});
+list.addEventListener('click',e=>{
+  const s=e.target.closest('[data-save]'),c=e.target.closest('[data-cal]');
+  if(s){const id=s.dataset.save;saved.has(id)?(saved.delete(id),toast('Quitado de tu programa')):(saved.add(id),toast('Guardado en Mi programa'));persist();const y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(c)openSheet(byId[c.dataset.cal]);
+  else if(e.target.closest('#all'))save('mi-programa-mcc2026.ics',E.filter(x=>saved.has(x.id)));
+});
+document.getElementById('orig').innerHTML=`<h2>Programa original</h2><p>Las 12 páginas publicadas por el Mercado Cultural del Caribe:</p><div class="pages">${IMG.map((u,i)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">Pág. ${i+1}</a>`).join('')}</div>`;
+render();
+setInterval(()=>{if(!sheet.classList.contains('open')&&!document.querySelector('details[open]')){const y=window.scrollY;render();window.scrollTo(0,y)}},60000);
+}
+</script>
+</body>
+</html>
