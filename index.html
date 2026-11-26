@@ -59,6 +59,7 @@ details p{margin:6px 0}
 .sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:grid;gap:10px;animation:up .2s ease-out}
 .sheet h3{margin:0 0 4px;font-size:18px}
 .sheet p{margin:0;color:var(--mute);font-size:14px}
+.about{padding:6px 4px}.about h2{font-size:26px;margin:18px 0 6px}.about .lead{font:700 19px/1.3 Ubuntu,sans-serif;color:var(--red);margin:0 0 12px}.about p{margin:0 0 12px;max-width:65ch}.signup{display:grid;gap:8px;margin:10px 0 14px}.signup .btn{justify-content:center;text-align:center}
 .src{margin-top:4px;font-size:13px}
 footer{max-width:760px;margin:0 auto;padding:0 max(4vw,12px) 60px}footer h2{font-size:20px;margin:0 0 4px}footer p{color:var(--mute);margin:0 0 10px;font-size:14px}.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.pages .btn{justify-content:center}
 main{padding-bottom:40px}
@@ -131,6 +132,23 @@ const E=[
 ].map(r=>({id:r[0],d:r[1],s:r[2],e:r[3],k:r[4],t:r[5],desc:r[6],ppl:r[7],room:r[8],v:r[9],brk:r[4]==='Pausa'}));
 const IMG=["4961f81a72104933a3f254ac8f34aebe", "654e432a90d04e9c982f4b25ec630310", "99b89c4e2ee64e91a298ad7deb73d5bc", "ce0e4c7912ba40d2aae01d3d1eac82bd", "45bb425cb8e949c797996377b69e967a", "356c2df8871d497ea592e4b2df22b5c4", "73c9bc4e1f044e5d82a33bbec6c54de9", "8d6bca9bb0a34f6db09f97774fb9dae6", "6d92e5b04808490eb81d2f5d65813e30", "18eee26b766e452baf818b232082d2eb", "be38a462457c4370b060e5ab5e59aabd", "14e3e26869204b76995366170f3b2181"].map(h=>'https://static.wixstatic.com/media/3f68c1_'+h+'~mv2.jpg');
 const PG={"a1": 2, "a2": 3, "a3": 3, "a4": 3, "b1": 4, "b2": 4, "b3": 4, "b4": 4, "b5": 5, "b6": 5, "b7": 5, "b8": 6, "b9": 6, "b10": 7, "b11": 7, "b12": 7, "c1": 8, "c2": 8, "c4": 9, "c6": 9, "c7": 10, "c8": 10, "c9": 10, "c3": 11, "c5": 11, "c10": 11, "d1": 12, "d2": 12};
+const ABOUT=`<section class="about">
+ <h2>Sobre el MCC</h2>
+ <p class="lead">La ruta de gestión y circulación de las industrias culturales y creativas del Caribe</p>
+ <p>Somos el Mercado Cultural del Caribe, organizado por la Corporación Cultural Cabildo, un espacio donde las ideas, los sonidos y las tradiciones se entrelazan para dar vida a un ecosistema cultural vibrante. Desde 2008, hemos tejido conexiones entre artistas, programadores, comunidades y saberes, posicionándonos como un punto de encuentro cultural más importante del Caribe en Cartagena de Indias.</p>
+ <p>Aquí celebramos la cultura en todas sus formas: con showcases que destacan los talentos del Caribe, una franja académica que invita a la reflexión y el aprendizaje, y el Encuentro de Saberes, donde las voces ancestrales y las prácticas vivas cobran vida.</p>
+ <p>Más que un evento, somos una plataforma que fomenta la creación, la circulación y la colaboración, uniendo lo local y lo global, lo tradicional y lo contemporáneo. Juntos, honramos la diversidad y riqueza cultural que hace del Caribe un faro de inspiración para el mundo.</p>
+ <h2 id="inscripcion">Inscríbete</h2>
+ <p>Formularios oficiales del Mercado Cultural del Caribe:</p>
+ <div class="signup">
+  <a class="btn big" href="https://airtable.com/appcyKDYbxMHUaXvN/pagGjqJJRdlY9fZmg/form" target="_blank" rel="noopener">Asistentes</a>
+  <a class="btn" href="https://form.typeform.com/to/OfToN8xA" target="_blank" rel="noopener">Zona de encuentros, conexiones y negocios</a>
+  <a class="btn" href="https://airtable.com/appcyKDYbxMHUaXvN/pagEBFhFqx1ewn8P7/form" target="_blank" rel="noopener">Medios de comunicación</a>
+ </div>
+ <p class="v">Acreditaciones en persona: jue 26, 1–5 pm y vie 27, 8 am–12 m, pasillo primer piso del CFCE.</p>
+ <p class="v">Contacto: coordinacionmcc@corporacioncabildo.org · <a href="https://www.instagram.com/mercadoculturaldelcaribe/" target="_blank" rel="noopener">@mercadoculturaldelcaribe</a> · <a href="https://www.mercadoculturaldelcaribe.com/" target="_blank" rel="noopener">mercadoculturaldelcaribe.com</a></p>
+ <button class="btn big" type="button" data-go="0" style="margin-top:8px">Ver la programación</button>
+</section>`;
 const byId=Object.fromEntries(E.map(x=>[x.id,x]));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
@@ -146,10 +164,10 @@ const place=x=>x.v?(x.room?x.room+', ':'')+x.v:'';
 const details=x=>[x.desc,x.ppl,'Mercado Cultural del Caribe 2026 · mercadoculturaldelcaribe.com'].filter(Boolean).join('\n\n');
 const overlaps=(a,b)=>a.d===b.d&&a.s<b.e&&b.s<a.e;
 const clashes=x=>saved.has(x.id)&&E.some(y=>y!==x&&saved.has(y.id)&&!y.brk&&!x.brk&&overlaps(x,y));
-let view=(()=>{const n=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);const i=DAYS.findIndex(d=>d.d===n);return i<0?0:i})();
+let view=(()=>{const n=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);const i=DAYS.findIndex(d=>d.d===n);return i<0?'about':i})();
 const tabs=document.getElementById('tabs'),list=document.getElementById('list');
 function renderTabs(){
-  tabs.innerHTML=DAYS.map((d,i)=>`<button role="tab" style="--c:${d.c}" aria-selected="${view===i}" data-v="${i}">${d.tab}</button>`).join('')+
+  tabs.innerHTML=`<button role="tab" style="--c:#d8372b" aria-selected="${view==='about'}" data-v="about">Sobre el MCC</button>`+DAYS.map((d,i)=>`<button role="tab" style="--c:${d.c}" aria-selected="${view===i}" data-v="${i}">${d.tab}</button>`).join('')+
    `<button role="tab" style="--c:#ff9b93" aria-selected="${view==='mine'}" data-v="mine">${STAR.replace('<svg','<svg width="16" height="16"')} Mi programa${saved.size?` <span class="n">${saved.size}</span>`:''}</button>`;
 }
 function card(x){
@@ -170,6 +188,7 @@ function render(){
   renderTabs();
   const d=DAYS[view]||DAYS[0];
   const hdr=document.querySelector('header');hdr.style.setProperty('--day',view==='mine'?'#ff9b93':d.c);hdr.style.setProperty('--dayink',view==='mine'?'#3a0d09':d.ink);
+  if(view==='about'){hdr.style.setProperty('--day','#d8372b');hdr.style.setProperty('--dayink','#fff');list.innerHTML=ABOUT;return}
   if(view==='mine'){
     const mine=E.filter(x=>saved.has(x.id));
     if(!mine.length){list.innerHTML=`<div class="empty">${STARO}<p>Aún no has guardado nada.<br>Toca <b>Guardar</b> en cualquier evento para armar tu programa.</p></div>`;return}
@@ -210,11 +229,12 @@ document.getElementById('shX').addEventListener('click',close);
 sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.getElementById('ics').addEventListener('click',()=>{if(cur)save('mcc-'+cur.id+'.ics',[cur])});
-tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v==='mine'?'mine':+b.dataset.v;render();window.scrollTo({top:0});b.scrollIntoView({inline:'nearest',block:'nearest'})});
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=['mine','about'].includes(b.dataset.v)?b.dataset.v:+b.dataset.v;render();window.scrollTo({top:0});b.scrollIntoView({inline:'nearest',block:'nearest'})});
 list.addEventListener('click',e=>{
   const s=e.target.closest('[data-save]'),c=e.target.closest('[data-cal]');
   if(s){const id=s.dataset.save;saved.has(id)?(saved.delete(id),toast('Quitado de tu programa')):(saved.add(id),toast('Guardado en Mi programa'));persist();const y=window.scrollY;render();window.scrollTo(0,y)}
   else if(c)openSheet(byId[c.dataset.cal]);
+  else if(e.target.closest('[data-go]')){const n=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);const i=DAYS.findIndex(d=>d.d===n);view=i<0?0:i;render();window.scrollTo({top:0})}
   else if(e.target.closest('#all'))save('mi-programa-mcc2026.ics',E.filter(x=>saved.has(x.id)));
 });
 document.getElementById('orig').innerHTML=`<h2>Programa original</h2><p>Las 12 páginas publicadas por el Mercado Cultural del Caribe:</p><div class="pages">${IMG.map((u,i)=>`<a class="btn" href="${u}" target="_blank" rel="noopener">Pág. ${i+1}</a>`).join('')}</div>`;
